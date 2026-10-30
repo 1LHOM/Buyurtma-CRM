@@ -12,7 +12,9 @@ def error_view(request):
 urlpatterns = [path("test-error/", error_view)]
 
 
-@override_settings(DEBUG=False, REQUIRE_LOGIN=True, SECURE_SSL_REDIRECT=True, ALLOWED_HOSTS=["testserver"])
+@override_settings(DEBUG=False, REQUIRE_LOGIN=True, SECURE_SSL_REDIRECT=True, ALLOWED_HOSTS=["testserver"],
+                   SESSION_COOKIE_SECURE=True, CSRF_COOKIE_SECURE=True,
+                   SESSION_COOKIE_NAME="__Host-sessionid", CSRF_COOKIE_NAME="__Host-csrftoken")
 class AuthenticationSecurityTests(TestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_user("security-staff", password="Safe-test-password-839!", is_staff=True)
