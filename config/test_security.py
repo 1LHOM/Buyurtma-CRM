@@ -73,6 +73,16 @@ class AuthenticationSecurityTests(TestCase):
 
 
 class ProxyIPTests(SimpleTestCase):
+    def test_vercel_metadata_installs_the_same_runtime_dependencies(self):
+        import tomllib
+        from pathlib import Path
+        from packaging.requirements import Requirement
+        root = Path(__file__).resolve().parent.parent
+        metadata = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+        requirements = (root / "requirements.txt").read_text(encoding="utf-8").splitlines()
+        self.assertEqual({str(Requirement(item)) for item in requirements if item.strip() and not item.startswith("#")},
+                         {str(Requirement(item)) for item in metadata["project"]["dependencies"]})
+
     @override_settings(IS_VERCEL=False, TRUST_CADDY_CLIENT_IP=False)
     def test_untrusted_forwarded_headers_cannot_bypass_lockout(self):
         request = RequestFactory().get("/", REMOTE_ADDR="192.0.2.1", HTTP_X_FORWARDED_FOR="198.51.100.1",
