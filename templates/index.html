@@ -1,0 +1,100 @@
+{% load static %}
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0876bc">
+  <meta name="description" content="Kompyuter xizmati va chop etish markazi uchun buyurtmalarni qabul qilish va boshqarish paneli.">
+  <title>Buyurtmalar — Xizmat paneli</title>
+  <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'app.css' %}">
+  <link rel="stylesheet" href="{% static 'responsive.css' %}">
+  <script src="{% static 'app.js' %}" defer></script>
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#buyurtmalar" aria-label="Xizmat paneli"><span class="brand-icon" data-icon="monitor"></span><span><strong>Xizmat paneli</strong><small>01 · Jadval</small></span></a>
+    <div class="nav-caption">ISH MAYDONI</div>
+    <nav aria-label="Asosiy navigatsiya">
+      <a href="#umumiy" data-page="umumiy"><span data-icon="home"></span>Umumiy</a>
+      <a href="#buyurtmalar" data-page="buyurtmalar" class="active"><span data-icon="clipboard"></span>Buyurtmalar<span class="nav-count" id="nav-count">0</span></a>
+      <a href="#taqvim" data-page="taqvim"><span data-icon="calendar"></span>Taqvim</a>
+      <a href="#mijozlar" data-page="mijozlar"><span data-icon="users"></span>Mijozlar</a>
+      <a href="#hisobot" data-page="hisobot"><span data-icon="chart"></span>Hisobot</a>
+    </nav>
+    <div class="sidebar-bottom"><div class="workspace-avatar" data-icon="monitor"></div><div><strong>Xizmat markazi</strong><small><i></i> Ish maydoni faol</small></div><span data-icon="chevrons"></span></div>
+  </aside>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="icon-button mobile-menu" id="mobile-menu" aria-label="Menyuni ochish" data-icon="menu"></button>
+      <div class="page-heading"><h1 id="page-title">Buyurtmalar</h1><p>Kompyuter xizmati va chop etish markazi</p></div>
+      <div class="topbar-actions">
+        <div class="date-display"><span data-icon="calendar"></span><span id="today-label"></span></div>
+        <label class="global-search"><span data-icon="search"></span><input id="global-search" placeholder="Mijoz, xizmat yoki buyurtma raqami..." aria-label="Umumiy qidirish"><kbd>/</kbd></label>
+        <div class="popover-anchor"><button class="icon-button notification-button" id="notifications-toggle" aria-label="Bildirishnomalar" aria-expanded="false"><span data-icon="bell"></span><i id="notification-dot"></i></button><div class="popover notification-popover" id="notifications" hidden></div></div>
+        <div class="popover-anchor"><button class="avatar" id="profile-toggle" aria-label="Profil" aria-expanded="false" data-icon="user"></button><div class="popover profile-popover" id="profile" hidden></div></div>
+      </div>
+    </header>
+
+    <main>
+      <section class="stats-grid" aria-label="Bugungi ko‘rsatkichlar">
+        <button class="stat-card" data-stat="today"><span class="stat-icon blue" data-icon="calendar-lines"></span><span class="stat-copy"><span>Bugungi ishlar</span><strong id="stat-today">—</strong></span><span class="stat-arrow" data-icon="chevron-right"></span></button>
+        <button class="stat-card" data-stat="progress"><span class="stat-icon amber" data-icon="settings"></span><span class="stat-copy"><span>Jarayonda</span><strong id="stat-progress">—</strong></span><span class="stat-arrow" data-icon="chevron-right"></span></button>
+        <button class="stat-card" data-stat="scheduled"><span class="stat-icon green" data-icon="clock"></span><span class="stat-copy"><span>Rejalashtirilgan</span><strong id="stat-scheduled">—</strong></span><span class="stat-arrow" data-icon="chevron-right"></span></button>
+        <button class="stat-card" data-stat="revenue"><span class="stat-icon mint" data-icon="coins"></span><span class="stat-copy"><span>Bugungi tushum</span><strong id="stat-revenue">—</strong></span><span class="stat-arrow" data-icon="chevron-right"></span></button>
+      </section>
+
+      <div class="content-grid" id="orders-layout">
+        <div class="orders-column">
+          <section class="panel orders-panel">
+            <div class="tabs-row"><div class="tabs" role="tablist" aria-label="Buyurtma turlari"><button class="tab active" data-tab="active" role="tab" aria-selected="true">Faol buyurtmalar <span id="active-count">0</span></button><button class="tab" data-tab="future" role="tab" aria-selected="false">Kelajakdagi</button><button class="tab" data-tab="all" role="tab" aria-selected="false">Barchasi</button></div><span class="live-label"><i></i> Jonli jadval</span></div>
+            <div class="filters"><label class="search-field"><span data-icon="search"></span><input id="order-search" placeholder="Buyurtma, mijoz yoki xizmat bo‘yicha qidirish..." aria-label="Buyurtmalarni qidirish"></label><select id="status-filter" aria-label="Holat bo‘yicha filtrlash"><option value="">Barcha holatlar</option value="received">Qabul qilindi</option><option value="progress">Jarayonda</option><option value="scheduled">Rejalashtirilgan</option><option value="completed">Yakunlangan</option></select><select id="service-filter" aria-label="Xizmat bo‘yicha filtrlash"><option value="">Barcha xizmatlar</option></select></div>
+            <div id="filter-summary" class="filter-summary" hidden></div>
+            <div class="table-scroll"><table class="orders-table main-orders-table"><colgroup><col class="col-number"><col class="col-customer"><col class="col-price"><col class="col-deadline"><col class="col-status"><col class="col-payment"><col class="col-menu"></colgroup><thead><tr><th>Buyurtma</th><th>Xizmat / mijoz</th><th>Narxi</th><th><button class="sort-button" id="sort-deadline">Muddat <span data-icon="arrow-up"></span></button></th><th>Holati</th><th>To‘lov holati</th><th class="menu-column"><span data-icon="more"></span></th></tr></thead><tbody id="orders-body"><tr><td colspan="7" class="loading-state">Buyurtmalar yuklanmoqda…</td></tr></tbody></table></div>
+            <div class="table-footer"><span id="pagination-label">Yuklanmoqda…</span><div class="pagination"><button id="page-prev" aria-label="Oldingi sahifa" data-icon="chevron-left"></button><span id="page-label">1</span><button id="page-next" aria-label="Keyingi sahifa" data-icon="chevron-right"></button></div></div>
+          </section>
+
+          <section class="panel upcoming-panel"><div class="section-heading"><span class="section-icon" data-icon="clock"></span><div><h2>Yaqin muddatlar</h2><p>Kelajakdagi rejalashtirilgan buyurtmalar</p></div><button class="subtle-button" id="show-upcoming">Barchasini ko‘rish <span data-icon="chevron-right"></span></button></div><div class="upcoming-list" id="upcoming-list"></div></section>
+          <div class="workspace-footer"><span><i></i> Barcha o‘zgarishlar avtomatik yangilanadi</span><span>Vaqt mintaqasi: Toshkent, UTC+5</span></div>
+        </div>
+
+        <aside class="panel order-form-panel" id="form-panel"><div class="form-heading"><span class="plus-circle" data-icon="plus"></span><h2 id="form-title">Yangi buyurtma</h2><button type="button" class="icon-button" id="cancel-edit" aria-label="Tahrirlashni bekor qilish" data-icon="x" hidden></button></div>
+          <form id="order-form" autocomplete="off">{% csrf_token %}
+            <div class="field"><label for="customer-name">Mijoz <em>*</em></label><div class="input-with-icon"><span data-icon="user"></span><input id="customer-name" name="name" placeholder="Mijoz ismi va familiyasi..." required minlength="2" maxlength="120" list="customer-suggestions" autocomplete="name"><datalist id="customer-suggestions"></datalist></div></div>
+            <div class="field"><label for="customer-phone">Telefon <em>*</em></label><div class="input-with-icon"><span data-icon="phone"></span><input id="customer-phone" name="phone" type="tel" placeholder="+998 90 123 45 67" required maxlength="25" autocomplete="tel"></div></div>
+            <div class="field custom-service-field"><label for="service">Xizmat nomi <em>*</em></label><div class="input-with-icon service-input"><span id="service-icon" data-icon="monitor"></span><input id="service" name="service_name" required maxlength="120" placeholder="Xizmat nomini yozing..." list="service-suggestions"><datalist id="service-suggestions"></datalist></div></div>
+            <fieldset class="field service-icon-field"><legend>Xizmat ikonkasi <em>*</em><span class="optional">20 ta ikonka</span></legend><div class="service-icon-grid" id="service-icon-picker" role="radiogroup" aria-label="Xizmat ikonkasi"></div></fieldset>
+            <div class="field"><label for="price">Narxi <em>*</em></label><div class="input-with-icon price-input"><span data-icon="coins"></span><input id="price" name="price" type="number" min="0" max="999999999" required step="1" placeholder="120 000"><span class="currency">so‘m</span></div></div>
+            <div class="field"><label for="deadline-date">Tugatish sanasi <em>*</em></label><div class="date-time-inputs"><div class="input-with-icon"><span data-icon="calendar"></span><input id="deadline-date" name="date" type="date" required></div><div class="input-with-icon"><span data-icon="clock"></span><input id="deadline-time" name="time" type="time" value="16:00" aria-label="Tugatish vaqti" required></div></div></div>
+            <fieldset class="field status-field"><legend>Holati <em>*</em></legend><div class="status-options"><label class="status-option received"><input type="radio" name="status" value="received" checked><span data-icon="circle-check"></span>Qabul qilindi</label><label class="status-option progress"><input type="radio" name="status" value="progress"><span data-icon="settings"></span>Jarayonda</label><label class="status-option scheduled"><input type="radio" name="status" value="scheduled"><span data-icon="clock"></span>Rejalashtirilgan</label><label class="status-option completed" id="completed-option" hidden><input type="radio" name="status" value="completed"><span data-icon="check"></span>Yakunlangan</label></div></fieldset>
+            <div class="field note-field"><label for="note">Izoh <span class="optional">ixtiyoriy</span></label><div class="input-with-icon textarea-wrapper"><span data-icon="document"></span><textarea id="note" name="note" rows="2" maxlength="2000" placeholder="Qo‘shimcha ma’lumot..."></textarea></div></div>
+            <div class="field"><label for="initial-payment">To‘langan summa <span class="optional" id="initial-payment-hint">ixtiyoriy</span></label><div class="input-with-icon"><span data-icon="coins"></span><input id="initial-payment" name="amount_paid" type="number" min="0" max="999999999" step="1" value="0" aria-describedby="initial-payment-help"></div><small class="payment-help" id="initial-payment-help">Qisman yoki to‘liq to‘lov summasini kiriting.</small></div>
+            <div class="form-error" id="form-error" role="alert" hidden></div>
+            <button class="save-button" id="save-button" type="submit"><span data-icon="save"></span><span id="save-label">Saqlash</span></button>
+            <div class="form-footnote"><span data-icon="lock"></span> Ma’lumotlar xavfsiz saqlanadi</div>
+          </form>
+        </aside>
+      </div>
+      <section id="secondary-view" hidden></section>
+    </main>
+  </div>
+  <div class="toast-container" id="toasts" aria-live="polite"></div>
+  <dialog id="payment-dialog" aria-labelledby="payment-title"><div class="customer-dialog-heading"><h2 id="payment-title">To‘lov qo‘shish</h2><button class="icon-button" data-close-dialog="payment-dialog" aria-label="To‘lov oynasini yopish" data-icon="x"></button></div><p id="payment-order-label"></p><div class="payment-summary" id="payment-summary"></div><section class="payment-history-section" aria-labelledby="payment-history-heading"><div class="payment-history-heading"><h3 id="payment-history-heading">To‘lovlar ro‘yxati</h3><small>Toshkent vaqti · UTC+5</small></div><div id="payment-history" aria-live="polite"></div></section><form id="payment-form"><h3 class="payment-add-heading">Yangi to‘lov qo‘shish</h3><div class="field"><label for="payment-amount">Qo‘shiladigan summa (so‘m) <em>*</em></label><input id="payment-amount" type="number" min="1" step="1" required placeholder="Masalan: 50 000"><small class="payment-help">Bu summa oldingi to‘lovga qo‘shiladi.</small></div><button type="button" class="subtle-button" id="pay-remaining">Qolgan summani to‘lash</button><div id="payment-error" class="form-error" role="alert" hidden></div><button class="save-button" id="payment-submit" type="submit">To‘lovni saqlash</button></form></dialog>
+  <dialog id="customer-dialog" aria-labelledby="customer-dialog-title">
+    <div class="customer-dialog-heading"><h2 id="customer-dialog-title">Mijoz qo‘shish</h2><button type="button" class="icon-button" data-close-dialog="customer-dialog" aria-label="Mijoz formasini yopish" data-icon="x"></button></div>
+    <p>Mijozning ismi va telefon raqamini kiriting.</p>
+    <form id="customer-form">
+      <div class="field"><label for="new-customer-name">Ism va familiya <em>*</em></label><div class="input-with-icon"><span data-icon="user"></span><input id="new-customer-name" name="name" required minlength="2" maxlength="120" autocomplete="name" placeholder="Mijoz ismi va familiyasi..."></div></div>
+      <div class="field"><label for="new-customer-phone">Telefon raqami <em>*</em></label><div class="input-with-icon"><span data-icon="phone"></span><input id="new-customer-phone" name="phone" type="tel" required maxlength="25" autocomplete="tel" placeholder="+998 90 123 45 67"></div></div>
+      <div class="form-error" id="customer-form-error" role="alert" hidden></div>
+      <button type="submit" class="save-button" id="customer-save"><span data-icon="save"></span><span id="customer-save-label">Mijozni saqlash</span></button>
+    </form>
+  </dialog>
+  <dialog id="customer-history-dialog" aria-labelledby="customer-history-title"><div id="customer-history-content"></div></dialog>
+  <dialog id="customer-delete-dialog" aria-labelledby="customer-delete-title"><div class="dialog-icon" data-icon="trash"></div><h2 id="customer-delete-title">Mijozni o‘chirish</h2><p id="customer-delete-text"></p><p>Mijoz ro‘yxatdan olib tashlanadi. Uning buyurtmalari saqlanadi. Mijozni admin panelida “Arxivlangan” belgisini olib tashlab tiklash mumkin.</p><div class="dialog-actions"><button class="subtle-button" data-close-dialog="customer-delete-dialog">Bekor qilish</button><button class="danger-button" id="customer-delete-confirm">O‘chirish</button></div></dialog>
+  <dialog id="confirm-dialog"><div class="dialog-icon" data-icon="trash"></div><h2>Buyurtmani o‘chirish</h2><p id="confirm-text"></p><div class="dialog-actions"><button class="subtle-button" id="confirm-cancel">Bekor qilish</button><button class="danger-button" id="confirm-delete">O‘chirish</button></div></dialog>
+  <noscript><div class="noscript-message">Paneldan foydalanish uchun brauzeringizda JavaScript’ni yoqing.</div></noscript>
+</body>
+</html>

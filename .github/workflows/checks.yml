@@ -1,0 +1,58 @@
+name: Django checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        database: [sqlite, postgresql]
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: buyurtmalar
+          POSTGRES_USER: buyurtmalar
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U buyurtmalar"
+          --health-interval 10s --health-timeout 5s --health-retries 10
+    env:
+      DJANGO_DEBUG: "1"
+      DJANGO_SECRET_KEY: ci-only-secret-not-for-deployment-77a0b7db32d06ea40cb048f9150449fa
+      DB_ENGINE: ${{ matrix.database }}
+      POSTGRES_DB: buyurtmalar
+      POSTGRES_USER: buyurtmalar
+      POSTGRES_PASSWORD: ci-only-password
+      POSTGRES_HOST: 127.0.0.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python manage.py collectstatic --noinput
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py test
+      - run: python manage.py check --deploy --fail-level WARNING
+        env:
+          DJANGO_DEBUG: "0"
+          DJANGO_ALLOWED_HOSTS: orders.example.uz
+          DJANGO_CSRF_TRUSTED_ORIGINS: https://orders.example.uz
+          DJANGO_HSTS_INCLUDE_SUBDOMAINS: "1"
+          DJANGO_HSTS_PRELOAD: "1"
+  docker-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/init_production_env.py
+      - run: docker compose --env-file .env.production config --quiet
+      - run: docker compose --env-file .env.production up --build -d --wait web
+      - run: docker compose --env-file .env.production exec -T web python scripts/healthcheck.py
+      - if: always()
+        run: docker compose --env-file .env.production logs --tail=100 web migrate
+      - if: always()
+        run: docker compose --env-file .env.production down --volumes
