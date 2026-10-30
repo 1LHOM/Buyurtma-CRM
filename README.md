@@ -8,7 +8,7 @@ Django 5.2 va SQLite asosida kompyuter xizmati hamda chop etish markazi uchun bu
 
 ## Ishga tushirish
 
-Python 3.10 yoki yangiroq versiya kerak. Windows PowerShell:
+Python 3.12 yoki yangiroq versiya kerak. Windows PowerShell:
 
 ```powershell
 python -m venv .venv
@@ -16,12 +16,12 @@ python -m venv .venv
 .venv\Scripts\python.exe scripts/init_env.py
 .venv\Scripts\python.exe manage.py migrate
 .venv\Scripts\python.exe manage.py seed_demo
-.venv\Scripts\python.exe manage.py runserver
+.venv\Scripts\python.exe manage.py runserver --settings=config.settings_local
 ```
 
 Brauzerda **http://127.0.0.1:8000/** manzilini oching.
 
-Tayyor muhitda `./start.ps1` yoki `.venv\Scripts\python.exe manage.py runserver` kifoya. Boshqa port: `./start.ps1 -Port 8001`.
+Tayyor muhitda `./start.ps1` yoki `.venv\Scripts\python.exe manage.py runserver --settings=config.settings_local` kifoya. Boshqa port: `./start.ps1 -Port 8001`.
 
 ## Alohida muhit: `.venv` va `.env`
 
@@ -31,16 +31,16 @@ PowerShell’da virtual muhitni faollashtirish:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
-python manage.py runserver 127.0.0.1:8001
+python manage.py runserver 127.0.0.1:8001 --settings=config.settings_local
 # Ish tugagach:
 deactivate
 ```
 
-Faollashtirish shart emas: `.venv\Scripts\python.exe` orqali barcha buyruqlar aynan shu muhitda bajariladi. PowerShell faollashtirish skriptini cheklasa, `.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8001` yoki `./start.ps1 -Port 8001` dan foydalaning.
+Faollashtirish shart emas: `.venv\Scripts\python.exe` orqali barcha buyruqlar aynan shu muhitda bajariladi. PowerShell faollashtirish skriptini cheklasa, `.venv\Scripts\python.exe manage.py runserver --settings=config.settings_local 127.0.0.1:8001` yoki `./start.ps1 -Port 8001` dan foydalaning.
 
 `scripts/init_env.py` `.env.example` dan `.env` yaratadi va maxfiy kalitni o‘rnatadi. Mavjud `.env` qayta yozilmaydi. Avvalgi `.secret_key` mavjud bo‘lsa, uning qiymati saqlanadi, shu sabab administrator sessiyasi saqlanib qoladi. `.env.example` faqat ochiq namuna; unda haqiqiy maxfiy kalit bo‘lmaydi.
 
-`.env` sozlamalarini tahrirlagach, serverni qayta ishga tushiring. Django faylni loyiha papkasidan avtomatik yuklaydi; terminal yoki hostingda belgilangan muhit o‘zgaruvchilari `.env` qiymatlaridan ustun turadi. `DJANGO_REQUIRE_LOGIN` bo‘sh qolsa, mahalliy rejimda panel ochiq, productionda esa login majburiy bo‘ladi. Administrator paroli bazada xeshlangan holda saqlanadi, `.env` fayliga yozilmaydi.
+`.env` sozlamalarini tahrirlagach, serverni qayta ishga tushiring. Django faylni loyiha papkasidan avtomatik yuklaydi; terminal yoki hostingda belgilangan muhit o‘zgaruvchilari `.env` qiymatlaridan ustun turadi. Standart va mahalliy HTTP profilida login majburiy. Vercel’da DEBUG va login himoyasini eski env qiymatlari orqali o‘chirib bo‘lmaydi. Administrator paroli bazada xeshlangan holda saqlanadi, `.env` fayliga yozilmaydi.
 
 `seed_demo` 6 ta xizmat va 13 ta namunaviy buyurtma yaratadi. Sanalar ishga tushirilgan kunga nisbatan belgilanadi. Buyurtmalar mavjud bo‘lsa, ularni o‘zgartirmaydi. Haqiqiy, bo‘sh bazadan boshlash uchun `seed_demo` o‘rniga Django admin orqali xizmatlarni kiriting. Namunaviy ma’lumotlar bilan mavjud mahalliy baza sinov uchun tayyor.
 
@@ -77,7 +77,7 @@ Mahalliy ishlab chiqishda panel to‘g‘ridan-to‘g‘ri ochiladi. Mahalliy is
 
 ```powershell
 $env:DJANGO_REQUIRE_LOGIN = '1'
-.venv\Scripts\python.exe manage.py runserver
+.venv\Scripts\python.exe manage.py runserver --settings=config.settings_local
 ```
 
 Panelga kirish uchun hisobda `is_staff` belgisi bo‘lishi kerak.
