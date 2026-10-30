@@ -3,6 +3,7 @@ from django.contrib.auth import get_user_model
 from django.test import Client, TestCase, override_settings
 from .models import Customer, Order, Service, Payment
 
+@override_settings(REQUIRE_LOGIN=False, SECURE_SSL_REDIRECT=False, CSRF_COOKIE_NAME="csrftoken", CSRF_COOKIE_SECURE=False)
 class OrderWorkflowTests(TestCase):
     def setUp(self):
         self.service = Service.objects.create(name="Windows o‘rnatish", price=120000, icon="monitor")

@@ -1,0 +1,13 @@
+.git
+.venv
+.production-source
+.security-review
+.env
+.env.*
+.secret_key
+*.sqlite3
+*.sqlite3-*
+backups
+preview
+**/__pycache__
+**/*.pyc

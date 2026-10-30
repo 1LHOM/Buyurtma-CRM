@@ -17,12 +17,16 @@ from orders.models import Customer, Service, Order, Payment
 
 class DeploymentSettingsTests(SimpleTestCase):
     def settings_process(self, **changes):
-        env = {**os.environ, "DJANGO_DEBUG": "0", "DJANGO_SECRET_KEY": "test-production-secret-" * 4,
+        clean_env = {key: value for key, value in os.environ.items()
+                     if not key.startswith(("DJANGO_", "POSTGRES_", "VERCEL", "DB_")) and key != "DATABASE_URL"}
+        env = {**clean_env, "DJANGO_DEBUG": "0", "DJANGO_SECRET_KEY": "test-production-secret-" * 4,
                "DJANGO_ALLOWED_HOSTS": "orders.example.uz", "DJANGO_REQUIRE_LOGIN": "0",
                "DB_ENGINE": "sqlite", **changes}
         return subprocess.run(
             [sys.executable, "-c", "import django,json; django.setup(); from django.conf import settings as s; "
-             "print(json.dumps({'login':s.REQUIRE_LOGIN,'debug':s.DEBUG,'db':s.DATABASES['default']['ENGINE']}))"],
+             "print(json.dumps({'login':s.REQUIRE_LOGIN,'debug':s.DEBUG,'db':s.DATABASES['default']['ENGINE'],"
+             "'hosts':s.ALLOWED_HOSTS,'ssl':s.DATABASES['default'].get('OPTIONS',{}).get('sslmode'),"
+             "'age':s.DATABASES['default'].get('CONN_MAX_AGE'), 'proxy':getattr(s,'SECURE_PROXY_SSL_HEADER',None)}))"],
             cwd=Path(__file__).resolve().parent.parent,
             env={**env, "DJANGO_SETTINGS_MODULE": "config.settings"}, capture_output=True, text=True,
         )
@@ -30,7 +34,10 @@ class DeploymentSettingsTests(SimpleTestCase):
     def test_production_cannot_disable_authentication(self):
         result = self.settings_process()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(json.loads(result.stdout), {"login": True, "debug": False, "db": "django.db.backends.sqlite3"})
+        data = json.loads(result.stdout)
+        self.assertTrue(data["login"])
+        self.assertFalse(data["debug"])
+        self.assertEqual(data["db"], "django.db.backends.sqlite3")
 
     def test_production_rejects_missing_or_wildcard_hosts_and_weak_secret(self):
         for changes in ({"DJANGO_ALLOWED_HOSTS": ""}, {"DJANGO_ALLOWED_HOSTS": "*"},
@@ -43,6 +50,29 @@ class DeploymentSettingsTests(SimpleTestCase):
                                        POSTGRES_PASSWORD="test", POSTGRES_HOST="db")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout)["db"], "django.db.backends.postgresql")
+
+    def test_vercel_forces_debug_off_and_exact_production_host(self):
+        result = self.settings_process(VERCEL="1", VERCEL_ENV="production", DJANGO_DEBUG="1",
+                                       DJANGO_ALLOWED_HOSTS="", DATABASE_URL="postgresql://user:fake@db.test/crm")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertFalse(data["debug"])
+        self.assertTrue(data["login"])
+        self.assertEqual(data["hosts"], ["buyurtma-crm.vercel.app"])
+        self.assertEqual(data["ssl"], "require")
+        self.assertEqual(data["age"], 0)
+        self.assertEqual(data["proxy"], ["HTTP_X_FORWARDED_PROTO", "https"])
+
+    def test_vercel_rejects_ephemeral_sqlite_and_disabled_database_tls(self):
+        for url in ("", "sqlite:///db.sqlite3", "postgresql://user:fake@db.test/crm?sslmode=disable"):
+            with self.subTest(url=url):
+                result = self.settings_process(VERCEL="1", VERCEL_ENV="production", DATABASE_URL=url)
+                self.assertNotEqual(result.returncode, 0)
+
+    def test_rejects_platform_wildcard_and_insecure_csrf(self):
+        for changes in ({"DJANGO_ALLOWED_HOSTS": ".vercel.app"},
+                        {"DJANGO_CSRF_TRUSTED_ORIGINS": "http://orders.example.uz"}):
+            self.assertNotEqual(self.settings_process(**changes).returncode, 0)
 
 
 @override_settings(DEBUG=False, REQUIRE_LOGIN=True, SECURE_SSL_REDIRECT=True,

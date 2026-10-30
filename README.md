@@ -1,5 +1,7 @@
 # Xizmat paneli — Buyurtmalar
 
+Vercel’dagi `buyurtma-crm.vercel.app` uchun xavfsizlik sozlamalari va deploy: [VERCEL_DEPLOYMENT.md](VERCEL_DEPLOYMENT.md). Standart `DEBUG=False`; mahalliy HTTP uchun `./start.ps1` ishlating, panelga staff hisobi bilan kiring.
+
 Production uchun Docker, PostgreSQL, Gunicorn, WhiteNoise va Caddy konfiguratsiyalari qo‘shilgan. Server/domenni sozlash, mavjud ma’lumotlarni ko‘chirish va zaxiralash: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 Django 5.2 va SQLite asosida kompyuter xizmati hamda chop etish markazi uchun buyurtmalarni qabul qilish va boshqarish sayti. Dizayn taqdim etilgan suratga mos: chap menyu, ko‘rsatkichlar, buyurtmalar jadvali, yaqin muddatlar va o‘ng tomonda buyurtma formasi.

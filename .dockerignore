@@ -12,3 +12,6 @@ preview
 backups
 .agents
 .codex
+.production-source
+.vercel
+.security-review
