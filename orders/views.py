@@ -194,7 +194,7 @@ def order_detail(request, pk):
 def add_payment(request, pk):
     if request.method == "GET":
         with transaction.atomic():
-            order = get_object_or_404(Order.objects.select_related("customer", "service"), pk=pk)
+            order = get_object_or_404(Order.objects.select_for_update(of=("self",)).select_related("customer", "service"), pk=pk)
             history = []
             running_total = 0
             for payment in order.payments.order_by("created_at", "id"):
@@ -217,7 +217,12 @@ def add_payment(request, pk):
         amount = form.cleaned_data["amount"]
         if amount > order.price - order.amount_paid:
             return JsonResponse({"errors": {"amount": ["Summa qolgan qarzdan oshmasligi kerak."]}}, status=400)
-        Payment.objects.create(order=order, amount=amount, request_id=form.cleaned_data["request_id"])
+        try:
+            with transaction.atomic():
+                Payment.objects.create(order=order, amount=amount, request_id=form.cleaned_data["request_id"])
+        except IntegrityError:
+            # Another order can race using the same globally unique request ID.
+            return JsonResponse({"error": "Ushbu to‘lov so‘rovi allaqachon ishlatilgan."}, status=409)
         order.amount_paid += amount
         order.paid = order.amount_paid == order.price
         order.paid_at = timezone.now()

@@ -10,5 +10,6 @@
     reverse_proxy web:8000 {
         # Always overwrite, never trust a browser-supplied forwarded scheme.
         header_up X-Forwarded-Proto {scheme}
+        header_up X-Real-IP {remote_host}
     }
 }
