@@ -325,6 +325,7 @@ function renderNotifications() {
 let editingCustomer = null;
 let deletingCustomer = null;
 let customerSearch = "";
+let customerSort = "orders-desc";
 function openCustomerForm(id = null) {
   const c = state.customers.find(c => c.id === Number(id));
   editingCustomer = c ? c.id : null;
@@ -349,24 +350,35 @@ function renderCustomers() {
     if (!ordersByCustomer.has(order.customer_id)) ordersByCustomer.set(order.customer_id, []);
     ordersByCustomer.get(order.customer_id).push(order);
   }
-  const rankedCustomers = [...state.customers].sort((a, b) =>
-    (ordersByCustomer.get(b.id)?.length || 0) - (ordersByCustomer.get(a.id)?.length || 0)
-    || a.name.localeCompare(b.name, "uz") || a.id - b.id
-  );
-  $("#secondary-view").innerHTML = `<div class="secondary-heading"><div><h2>Mijozlar bazasi</h2><p>${state.customers.length} ta mijoz · ko‘p buyurtma berganlar tepada</p></div><div class="customer-heading-actions"><button class="subtle-button" id="export-clients">${icon("download")}CSV yuklash</button><button class="save-button" id="add-customer">${icon("plus")}Mijoz qo‘shish</button></div></div><div class="search-field secondary-search">${icon("search")}<input id="client-search" placeholder="Ism yoki telefon bo‘yicha qidirish..." aria-label="Mijozlarni qidirish"></div><div class="panel table-scroll"><table class="orders-table customer-list-table"><thead><tr><th>Mijoz</th><th>Telefon</th><th scope="col" aria-sort="descending">Buyurtmalar ${icon("arrow-down")}</th><th>Umumiy qiymat</th><th>Amallar</th></tr></thead><tbody id="client-grid"></tbody></table></div>`;
+  const summaries = new Map(state.customers.map(c => {
+    const orders = ordersByCustomer.get(c.id) || [];
+    return [c.id, {count: orders.length, total: orders.reduce((s, o) => s + o.price, 0),
+      debt: orders.reduce((s, o) => s + o.price - (o.amount_paid || 0), 0)}];
+  }));
+  $("#secondary-view").innerHTML = `<div class="secondary-heading"><div><h2>Mijozlar bazasi</h2><p>${state.customers.length} ta mijoz · qarzlar qisman to‘lovlarni hisobga oladi</p></div><div class="customer-heading-actions"><button class="subtle-button" id="export-clients">${icon("download")}CSV yuklash</button><button class="save-button" id="add-customer">${icon("plus")}Mijoz qo‘shish</button></div></div><div class="customer-toolbar"><div class="search-field secondary-search">${icon("search")}<input id="client-search" placeholder="Ism yoki telefon bo‘yicha qidirish..." aria-label="Mijozlarni qidirish"></div><label class="customer-sort-label" for="client-sort">Tartiblash<select id="client-sort"><option value="orders-desc">Buyurtmalar: ko‘pdan kamga</option><option value="debt-desc">Qarz: ko‘pdan kamga</option><option value="debt-asc">Qarz: kamdan ko‘pga</option><option value="total-desc">Umumiy qiymat: ko‘pdan kamga</option><option value="total-asc">Umumiy qiymat: kamdan ko‘pga</option><option value="name-asc">Ism-familiya: A–Z</option><option value="name-desc">Ism-familiya: Z–A</option></select></label></div><div class="panel table-scroll"><table class="orders-table customer-list-table"><thead><tr><th>Mijoz</th><th>Telefon</th><th>Buyurtmalar</th><th>Umumiy qiymat</th><th>Qolgan qarz</th><th>Amallar</th></tr></thead><tbody id="client-grid"></tbody></table></div>`;
   // Keep the search icon positioned exactly like the order search field.
   $(".secondary-search>svg").style.cssText = "position:absolute;left:12px;top:10px;color:#5c7091;width:18px";
-  const render = q => {
-    const customers = rankedCustomers.filter(c => `${c.name} ${c.phone}`.toLocaleLowerCase().includes(q.toLocaleLowerCase()));
+  const visibleCustomers = () => [...state.customers]
+    .filter(c => `${c.name} ${c.phone}`.toLocaleLowerCase("uz").includes(customerSearch.trim().toLocaleLowerCase("uz")))
+    .sort((a, b) => {
+      const [field, direction] = customerSort.split("-");
+      const compared = field === "name" ? a.name.localeCompare(b.name, "uz")
+        : summaries.get(a.id)[field === "orders" ? "count" : field] - summaries.get(b.id)[field === "orders" ? "count" : field];
+      return (direction === "desc" ? -compared : compared) || a.name.localeCompare(b.name, "uz") || a.id - b.id;
+    });
+  const render = () => {
+    const customers = visibleCustomers();
     $("#client-grid").innerHTML = customers.length ? customers.map(c => {
-      const orders = ordersByCustomer.get(c.id) || [];
-      return `<tr><td><button class="customer-name-button" data-customer="${c.id}" aria-label="${esc(c.name)} xizmatlarini ko‘rish"><span class="initial-avatar">${esc(c.name.slice(0,1))}</span><strong>${esc(c.name)}</strong></button></td><td><a class="customer-phone-link" href="tel:${esc(c.phone)}">${esc(c.phone)}</a></td><td>${orders.length} ta</td><td class="money">${money(orders.reduce((s,o) => s + o.price,0))} so‘m</td><td><div class="customer-row-actions"><button class="subtle-button" data-customer-edit="${c.id}" aria-label="${esc(c.name)} mijozini tahrirlash">${icon("edit")}Tahrirlash</button><button class="subtle-button customer-delete-button" data-customer-delete="${c.id}" aria-label="${esc(c.name)} mijozini o‘chirish">${icon("trash")}O‘chirish</button></div></td></tr>`;
-    }).join("") : `<tr><td colspan="5">${empty("Mijoz topilmadi", "Boshqa ism yoki telefon raqamini kiriting.")}</td></tr>`;
+      const summary = summaries.get(c.id);
+      return `<tr><td><button class="customer-name-button" data-customer="${c.id}" aria-label="${esc(c.name)} xizmatlarini ko‘rish"><span class="initial-avatar">${esc(c.name.slice(0,1))}</span><strong>${esc(c.name)}</strong></button></td><td><a class="customer-phone-link" href="tel:${esc(c.phone)}">${esc(c.phone)}</a></td><td><span class="customer-mobile-label">Buyurtmalar</span>${summary.count} ta</td><td class="money"><span class="customer-mobile-label">Umumiy qiymat</span>${money(summary.total)} so‘m</td><td class="money ${summary.debt > 0 ? "customer-debt" : "customer-settled"}"><span class="customer-mobile-label">Qolgan qarz</span>${money(summary.debt)} so‘m</td><td><div class="customer-row-actions"><button class="subtle-button" data-customer-edit="${c.id}" aria-label="${esc(c.name)} mijozini tahrirlash">${icon("edit")}Tahrirlash</button><button class="subtle-button customer-delete-button" data-customer-delete="${c.id}" aria-label="${esc(c.name)} mijozini o‘chirish">${icon("trash")}O‘chirish</button></div></td></tr>`;
+    }).join("") : `<tr><td colspan="6">${empty("Mijoz topilmadi", "Boshqa ism yoki telefon raqamini kiriting.")}</td></tr>`;
   };
-  render(customerSearch); $("#client-search").value = customerSearch;
-  $("#client-search").addEventListener("input", e => {customerSearch = e.target.value; render(customerSearch);});
+  render(); $("#client-search").value = customerSearch;
+  $("#client-sort").value = customerSort;
+  $("#client-search").addEventListener("input", e => {customerSearch = e.target.value; render();});
+  $("#client-sort").addEventListener("change", e => {customerSort = e.target.value; render();});
   $("#add-customer").onclick = () => openCustomerForm();
-  $("#export-clients").addEventListener("click", () => downloadCsv("mijozlar.csv", [["Mijoz", "Telefon", "Buyurtmalar soni"], ...rankedCustomers.map(c => [c.name,c.phone,ordersByCustomer.get(c.id)?.length || 0])]));
+  $("#export-clients").addEventListener("click", () => downloadCsv("mijozlar.csv", [["Mijoz", "Telefon", "Buyurtmalar soni", "Umumiy qiymat", "Qolgan qarz"], ...visibleCustomers().map(c => {const s = summaries.get(c.id); return [c.name, c.phone, s.count, s.total, s.debt];})]));
 }
 function showCustomerHistory(id) {
   const customer = state.customers.find(c => c.id === Number(id));

@@ -85,6 +85,21 @@
 .secondary-heading { flex-wrap: wrap; gap: 16px; }
 .secondary-heading > div:first-child { flex: 1 1 230px; }
 .customer-heading-actions { flex-wrap: wrap; }
+.customer-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; margin-bottom: 20px; }
+.customer-toolbar .secondary-search { flex: 1 1 260px; margin: 0; width: auto; }
+.customer-sort-label { display: flex; flex: 0 1 300px; flex-direction: column; gap: 6px; min-width: 0; color: var(--muted); }
+.customer-sort-label select { width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--ink); }
+.customer-list-table { width: 100%; min-width: 0; table-layout: fixed; white-space: normal; }
+.customer-list-table td, .customer-list-table th { overflow-wrap: anywhere; white-space: normal; }
+.customer-list-table th:first-child { width: 24%; }
+.customer-list-table th:last-child { width: 19%; }
+.customer-list-table td { padding: 13px 10px !important; }
+.customer-list-table th { padding: 16px 10px !important; }
+.customer-list-table .money { white-space: normal; }
+.customer-row-actions { flex-wrap: wrap; }
+.customer-debt { color: #b34522; }
+.customer-settled { color: #087a55; }
+.customer-mobile-label { display: none; }
 .customer-name-button { min-width: 0; }
 .customer-name-button strong { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .customer-history-table { min-width: 0; table-layout: fixed; white-space: normal; }
@@ -184,6 +199,7 @@ dialog { max-width: calc(100vw - 32px); max-height: 90dvh; overflow-y: auto; }
   .customer-list-table tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 16px; gap: 12px; border-bottom: 1px solid var(--line); }
   .customer-list-table td { height: auto !important; min-width: 0; padding: 0 !important; border: 0 !important; white-space: normal; overflow-wrap: anywhere; }
   .customer-list-table td:nth-child(2), .customer-list-table td:nth-child(4) { text-align: right; }
+  .customer-mobile-label { display: block; color: var(--muted); font-size: 11px; font-weight: 400; margin-bottom: 4px; }
   .customer-list-table td:last-child, .customer-list-table td[colspan] { grid-column: 1 / -1; }
   .customer-row-actions { justify-content: flex-end; flex-wrap: wrap; }
   .customer-history-table .customer-cell { flex-wrap: wrap; gap: 7px; }
