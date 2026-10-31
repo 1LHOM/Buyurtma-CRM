@@ -64,7 +64,7 @@ const longMonths = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", 
 const weekdays = ["yakshanba", "dushanba", "seshanba", "chorshanba", "payshanba", "juma", "shanba"];
 const statusLabels = {received:"Qabul qilindi", progress:"Jarayonda", scheduled:"Rejalashtirilgan", completed:"Yakunlangan"};
 const statusIcons = {received:"circle-check", progress:"settings", scheduled:"clock", completed:"check"};
-const state = {orders:[], services:[], customers:[], today:"", page:"buyurtmalar", tab:"active", search:"", status:"", service:"", dateOnly:false, sort:1, pagination:1, pageSize:4, editing:null, calendarMonth:null, calendarYear:null, loaded:false};
+const state = {orders:[], services:[], customers:[], today:"", page:"buyurtmalar", tab:"active", search:"", status:"", service:"", dateOnly:false, sort:1, pagination:1, pageSize:8, editing:null, calendarMonth:null, calendarYear:null, loaded:false};
 
 function localDate(value) { return new Date(`${value.slice(0,10)}T12:00:00`); }
 function dateLabel(value) { const d = localDate(value); return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`; }
@@ -170,20 +170,45 @@ function filteredOrders() {
     return !q || `${o.number} ${o.name} ${o.phone} ${o.service} ${o.note}`.toLocaleLowerCase().includes(q.replace(/^#/, ""));
   }).sort((a,b) => state.sort * (a.deadline.localeCompare(b.deadline) || a.id - b.id));
 }
+function orderPageNumbers(current, total) {
+  if (total <= 7) return Array.from({length: total}, (_, i) => i + 1);
+  const start = Math.max(2, Math.min(current - 1, total - 4));
+  const end = Math.min(total - 1, Math.max(current + 1, 5));
+  const numbers = [1];
+  if (start > 2) numbers.push(null);
+  for (let page = start; page <= end; page++) numbers.push(page);
+  if (end < total - 1) numbers.push(null);
+  numbers.push(total);
+  return numbers;
+}
+function goToOrderPage(page) {
+  const total = Math.max(1, Math.ceil(filteredOrders().length / state.pageSize));
+  if (!Number.isSafeInteger(page) || page < 1 || page > total) return;
+  state.pagination = page;
+  renderOrders();
+}
 function renderOrders() {
   $$(".tab").forEach(el => { el.classList.toggle("active", el.dataset.tab === state.tab); el.setAttribute("aria-selected", String(el.dataset.tab === state.tab)); });
   $("#order-search").value = state.search; $("#global-search").value = state.search;
   $("#status-filter").value = state.status; $("#service-filter").value = state.service;
   const all = filteredOrders();
   const pages = Math.max(1, Math.ceil(all.length / state.pageSize));
-  state.pagination = Math.min(state.pagination, pages);
+  state.pagination = Math.max(1, Math.min(state.pagination, pages));
   const start = (state.pagination - 1) * state.pageSize;
   const rows = all.slice(start, start + state.pageSize);
   $("#orders-body").innerHTML = rows.length ? rows.map(o => `<tr><td data-label="Buyurtma"><button class="order-number" data-edit="${o.id}" title="Buyurtmani tahrirlash">#${o.number}</button></td><td data-label="Xizmat / mijoz">${customerCell(o)}</td><td class="money" data-label="Narxi">${money(o.price)} so‘m</td><td data-label="Muddat"><div class="deadline-cell"><span>${icon("calendar")}</span><time datetime="${esc(o.deadline)}">${dateLabel(o.deadline)}<small>${o.deadline.slice(11,16)}</small></time></div></td><td data-label="Holati">${statusControls(o)}</td><td data-label="To‘lov holati">${paymentCell(o)}</td><td data-label="Amallar"><button class="row-menu-button" data-menu="${o.id}" aria-label="#${o.number} amallari" aria-expanded="false">${icon("more")}</button></td></tr>`).join("") : `<tr><td colspan="7">${empty()}</td></tr>`;
   $("#pagination-label").textContent = all.length ? `${all.length} ta buyurtmadan ${start + 1}–${Math.min(start + state.pageSize, all.length)} tasi` : "0 ta buyurtma";
-  $("#page-label").textContent = state.pagination;
+  $("#page-numbers").innerHTML = orderPageNumbers(state.pagination, pages).map(page => page === null
+    ? '<span class="page-ellipsis" aria-hidden="true">…</span>'
+    : `<button type="button" data-order-page="${page}" aria-label="${page}-sahifa"${page === state.pagination ? ' aria-current="page"' : ''}>${page}</button>`).join("");
+  $("#page-jump").max = pages;
+  $("#page-jump").value = state.pagination;
+  $("#page-jump").disabled = all.length === 0;
+  $("#page-jump-form button").disabled = all.length === 0;
+  $("#page-total").textContent = `/ ${pages}`;
   $("#page-prev").disabled = state.pagination <= 1;
   $("#page-next").disabled = state.pagination >= pages;
+  $("#page-last").disabled = state.pagination >= pages;
   const activeFilters = !!(state.search || state.status || state.service || state.dateOnly);
   $("#filter-summary").hidden = !activeFilters;
   $("#filter-summary").innerHTML = `${state.dateOnly ? "Bugungi buyurtmalar · " : ""}${all.length} ta natija <button id="clear-filters">Filtrlarni tozalash ${icon("x")}</button>`;
@@ -478,7 +503,17 @@ $("#status-filter").addEventListener("change",e=>{state.status=e.target.value;if
 $("#service-filter").addEventListener("change",e=>{state.service=e.target.value;state.pagination=1;renderOrders();});
 $$('[data-tab]').forEach(el=>el.addEventListener("click",()=>{state.tab=el.dataset.tab;state.pagination=1;state.dateOnly=false;if(state.tab!=="all"&&state.status==="completed")state.status="";renderOrders();}));
 $("#sort-deadline").addEventListener("click",()=>{state.sort*=-1;$("#sort-deadline").innerHTML=`Muddat ${icon(state.sort===1?"arrow-up":"arrow-down")}`;renderOrders();});
-$("#page-prev").onclick=()=>{state.pagination--;renderOrders();}; $("#page-next").onclick=()=>{state.pagination++;renderOrders();};
+$("#page-prev").onclick = () => goToOrderPage(state.pagination - 1);
+$("#page-next").onclick = () => goToOrderPage(state.pagination + 1);
+$("#page-last").onclick = () => goToOrderPage(Math.max(1, Math.ceil(filteredOrders().length / state.pageSize)));
+$("#page-numbers").addEventListener("click", e => {
+  const button = e.target.closest("[data-order-page]");
+  if (button) goToOrderPage(Number(button.dataset.orderPage));
+});
+$("#page-jump-form").addEventListener("submit", e => {
+  e.preventDefault();
+  if ($("#page-jump-form").reportValidity()) goToOrderPage(Number($("#page-jump").value));
+});
 $("#show-upcoming").onclick=()=>{clearFilters();state.tab="future";renderOrders();$(".orders-panel").scrollIntoView({behavior:"smooth",block:"start"});};
 $$('[data-stat]').forEach(el=>el.addEventListener("click",()=>{
   if(el.dataset.stat==="revenue"){navigate("hisobot");return;}

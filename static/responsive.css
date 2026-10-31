@@ -85,6 +85,15 @@
 .secondary-heading { flex-wrap: wrap; gap: 16px; }
 .secondary-heading > div:first-child { flex: 1 1 230px; }
 .customer-heading-actions { flex-wrap: wrap; }
+.table-footer { flex-wrap: wrap; gap: 14px; }
+.pagination { flex-wrap: wrap; gap: 5px; }
+.pagination > .page-numbers { display: flex; flex-wrap: wrap; gap: 5px; padding: 0; background: transparent; }
+.pagination button { width: auto; min-width: 30px; height: 32px; padding: 0 8px; }
+.pagination button[aria-current="page"] { color: white; background: var(--blue); border-color: var(--blue); font-weight: 600; }
+.page-ellipsis { display: inline-flex; align-items: center; padding: 0 3px; color: var(--muted); }
+.page-jump { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; }
+.page-jump input { width: 64px; height: 32px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 5px; background: white; }
+.page-jump .subtle-button { min-height: 32px; padding: 5px 10px; }
 .customer-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; margin-bottom: 20px; }
 .customer-toolbar .secondary-search { flex: 1 1 260px; margin: 0; width: auto; }
 .customer-sort-label { display: flex; flex: 0 1 300px; flex-direction: column; gap: 6px; min-width: 0; color: var(--muted); }
