@@ -416,7 +416,7 @@ function showReceipt(customer, orders, scope) {
   }).format(new Date());
   $("#receipt-paper").innerHTML = `
     <header class="receipt-paper-heading">
-      <strong>XIZMAT MARKAZI</strong>
+      <strong>Ilhomjon Erkinov Printer xizmatlari</strong>
       <span>BUYURTMALAR CHEKI</span>
       <time>${esc(issuedAt)}</time>
     </header>
