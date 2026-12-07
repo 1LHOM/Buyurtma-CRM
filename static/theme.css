@@ -5,7 +5,7 @@
   --teal: #347650;
   --line: #d8e6d8;
   --surface: #fffefa;
-  --bg: #f4f9ef;
+  --bg: #fff;
   --mint-soft: #e5f4df;
   --mandarin-soft: #fff0dd;
   --mint-accent: #81b88d;
@@ -14,7 +14,7 @@
   --mandarin-shadow: #e5a16a38;
 }
 
-body { background: linear-gradient(125deg, var(--bg) 40%, #fff6eb); }
+body, .login-body { background: var(--bg); }
 .sidebar { background: linear-gradient(165deg, var(--mint-soft), #f8fbf3 62%, var(--mandarin-soft)); border-color: var(--line); }
 .topbar { background: linear-gradient(100deg, #f1f8ec, #fff2e1); }
 .brand-icon, .form-heading h2 { color: var(--blue); }
@@ -48,7 +48,6 @@ body { background: linear-gradient(125deg, var(--bg) 40%, #fff6eb); }
 .service-icon-option:has(input:checked) { border-color: var(--mint-accent); background: var(--mint-soft); color: var(--blue); }
 button:focus-visible, a:focus-visible { outline-color: #588c65; }
 input:focus, select:focus, textarea:focus { border-color: #609268 !important; box-shadow: 0 0 0 3px var(--mint-shadow); }
-.login-body { background: linear-gradient(135deg, var(--mint-soft), var(--mandarin-soft)); }
 
 @media (width < 768px) {
   .sidebar { background: #f7fbf3; }
