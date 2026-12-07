@@ -323,3 +323,63 @@ dialog { max-width: calc(100vw - 32px); max-height: 90dvh; overflow-y: auto; }
 .main-orders-table th:first-child { white-space: nowrap; padding-left: 8px; padding-right: 5px; font-size: 10px; }
 .customer-history-table .payment-cell > small, .customer-history-table .payment-history-link, .customer-history-table .money { white-space: normal; overflow-wrap: anywhere; }
 .customer-dialog-heading > div { min-width: 0; }
+
+.receipt-order-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
+.receipt-order-tools button { min-height: 38px; }
+#receipt-selection-count { font-size: 12px; color: var(--muted); }
+.receipt-order-choice { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.receipt-order-choice input { width: 20px; height: 20px; margin: 0; cursor: pointer; }
+#receipt-dialog { width: 380px; padding: 14px; background: #edf1f5; }
+.receipt-paper {
+  position: relative;
+  margin: 8px auto 14px;
+  width: 100%;
+  max-width: 80mm;
+  padding: 18px 14px 20px;
+  background: #fffefa;
+  color: #1f211f;
+  font: 13px/1.45 ui-monospace, Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+.receipt-paper::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 6px;
+  background: linear-gradient(135deg, transparent 50%, #edf1f5 0) 0 0 / 12px 6px repeat-x,
+    linear-gradient(225deg, transparent 50%, #edf1f5 0) 0 0 / 12px 6px repeat-x;
+}
+.receipt-paper-heading, .receipt-paper-footer { text-align: center; }
+.receipt-paper-heading > *, .receipt-customer > * { display: block; }
+.receipt-paper-heading strong { font-size: 17px; }
+.receipt-paper-heading time, .receipt-paper-footer { font-size: 11px; }
+.receipt-customer, .receipt-items, .receipt-totals, .receipt-paper-footer { border-top: 1px dashed currentColor; margin: 10px 0 0; padding: 9px 0 0; }
+.receipt-items { list-style: none; }
+.receipt-items li + li { margin-top: 7px; }
+.receipt-order-number { font-size: 11px; }
+.receipt-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.receipt-line dd { margin: 0; text-align: right; }
+.receipt-grand-total { font-size: 15px; font-weight: 700; }
+.receipt-actions { display: flex; justify-content: center; }
+.receipt-actions .save-button { width: auto; min-height: 42px; }
+
+@media print {
+  body:has(#receipt-dialog[open]) { margin: 0; background: white; }
+  body:has(#receipt-dialog[open]) > :not(#receipt-dialog), #receipt-dialog .receipt-controls { display: none !important; }
+  #receipt-dialog[open] {
+    display: block;
+    position: static;
+    width: 100%;
+    max-width: 80mm;
+    max-height: none;
+    margin: 0 auto;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    box-shadow: none;
+    background: white;
+  }
+  #receipt-dialog::backdrop, .receipt-paper::after { display: none; }
+  .receipt-paper { padding: 2mm; margin: 0; background: white; }
+  .receipt-items li, .receipt-totals { break-inside: avoid; }
+}

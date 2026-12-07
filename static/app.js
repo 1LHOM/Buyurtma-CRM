@@ -402,13 +402,71 @@ function renderCustomers() {
   $("#add-customer").onclick = () => openCustomerForm();
   $("#export-clients").addEventListener("click", () => downloadCsv("mijozlar.csv", [["Mijoz", "Telefon", "Buyurtmalar soni", "Umumiy qiymat", "Qolgan qarz"], ...visibleCustomers().map(c => {const s = summaries.get(c.id); return [c.name, c.phone, s.count, s.total, s.debt];})]));
 }
+function customerOrderTotals(orders) {
+  const total = orders.reduce((sum, order) => sum + order.price, 0);
+  const paid = orders.reduce((sum, order) => sum + (order.amount_paid || 0), 0);
+  return {total, paid, balance: total - paid};
+}
+
+function showReceipt(customer, orders, scope) {
+  if (!orders.length) return;
+  const {total, paid, balance} = customerOrderTotals(orders);
+  const issuedAt = new Intl.DateTimeFormat("uz-UZ", {
+    timeZone: "Asia/Tashkent", dateStyle: "short", timeStyle: "short",
+  }).format(new Date());
+  $("#receipt-paper").innerHTML = `
+    <header class="receipt-paper-heading">
+      <strong>XIZMAT MARKAZI</strong>
+      <span>BUYURTMALAR CHEKI</span>
+      <time>${esc(issuedAt)}</time>
+    </header>
+    <div class="receipt-customer">
+      <strong>${esc(customer.name)}</strong>
+      <span>${esc(customer.phone)}</span>
+      <span>${esc(scope)} · ${orders.length} ta</span>
+    </div>
+    <ol class="receipt-items">${orders.map(order => `
+      <li>
+        <span class="receipt-order-number">#${order.number}</span>
+        <div class="receipt-line"><span>${esc(order.service)}</span><strong>${money(order.price)}</strong></div>
+      </li>`).join("")}
+    </ol>
+    <dl class="receipt-totals">
+      <div class="receipt-line receipt-grand-total"><dt>JAMI</dt><dd>${money(total)} so‘m</dd></div>
+      <div class="receipt-line"><dt>To‘langan</dt><dd>${money(paid)} so‘m</dd></div>
+      <div class="receipt-line"><dt>Qolgan qarz</dt><dd>${money(balance)} so‘m</dd></div>
+    </dl>
+    <footer class="receipt-paper-footer">Buyurtmalar hisoboti · Fiskal bo‘lmagan chek</footer>`;
+  $("#receipt-dialog").showModal();
+}
+
+$("#receipt-print").addEventListener("click", () => window.print());
+
 function showCustomerHistory(id) {
   const customer = state.customers.find(c => c.id === Number(id));
   if (!customer) return;
   const orders = state.orders.filter(o => o.customer_id === customer.id).sort((a,b) => b.deadline.localeCompare(a.deadline));
-  const total = orders.reduce((s,o) => s + o.price, 0);
-  const paid = orders.reduce((s,o) => s + (o.amount_paid || 0), 0);
-  $("#customer-history-content").innerHTML = `<div class="customer-dialog-heading"><div><h2 id="customer-history-title">${esc(customer.name)}</h2><a class="customer-history-phone" href="tel:${esc(customer.phone)}">${esc(customer.phone)}</a></div><button class="icon-button" data-close-dialog="customer-history-dialog" aria-label="Xizmatlar tarixini yopish">${icon("x")}</button></div><p>Buyurtma qilingan barcha xizmatlar · ${orders.length} ta buyurtma</p><div class="customer-history-summary"><div><span>Umumiy qiymat</span><strong>${money(total)} so‘m</strong></div><div><span>To‘langan</span><strong>${money(paid)} so‘m</strong></div><div><span>Qolgan qarz</span><strong>${money(total-paid)} so‘m</strong></div></div>${orders.length ? `<div class="table-scroll"><table class="orders-table customer-history-table" aria-label="Mijoz buyurtmalari"><thead><tr><th>Buyurtma</th><th>Xizmat</th><th>Narxi</th><th>Muddat</th><th>Holati</th><th>To‘lov</th></tr></thead><tbody>${orders.map(o => `<tr><td><button class="order-number" data-history-edit="${o.id}">#${o.number}</button></td><td><div class="customer-cell">${serviceBadge(o)}<div class="customer-details"><strong>${esc(o.service)}</strong>${o.note ? `<small class="history-note">${esc(o.note)}</small>` : ""}</div></div></td><td class="money"><span class="history-field-label">Narxi</span>${money(o.price)} so‘m</td><td><span class="history-field-label">Muddat</span><div class="deadline-cell"><time datetime="${esc(o.deadline)}">${dateLabel(o.deadline)}<small>${o.deadline.slice(11,16)}</small></time></div></td><td><span class="history-field-label">Holati</span>${pill(o)}</td><td><span class="history-field-label">To‘lov</span>${paymentCell(o, false)}</td></tr>`).join("")}</tbody></table></div>` : empty("Hozircha buyurtmalar yo‘q", "Bu mijoz hali xizmat buyurtma qilmagan.")}`;
+  const {total, paid, balance} = customerOrderTotals(orders);
+  $("#customer-history-content").innerHTML = `<div class="customer-dialog-heading"><div><h2 id="customer-history-title">${esc(customer.name)}</h2><a class="customer-history-phone" href="tel:${esc(customer.phone)}">${esc(customer.phone)}</a></div><button class="icon-button" data-close-dialog="customer-history-dialog" aria-label="Xizmatlar tarixini yopish">${icon("x")}</button></div><p>Buyurtma qilingan barcha xizmatlar · ${orders.length} ta buyurtma</p><div class="customer-history-summary"><div><span>Umumiy qiymat</span><strong>${money(total)} so‘m</strong></div><div><span>To‘langan</span><strong>${money(paid)} so‘m</strong></div><div><span>Qolgan qarz</span><strong>${money(balance)} so‘m</strong></div></div>${orders.length ? `<div class="receipt-order-tools">
+    <button type="button" class="subtle-button" id="receipt-all">Barcha buyurtmalar cheki</button>
+    <button type="button" class="subtle-button" id="receipt-selected" disabled>Tanlanganlar cheki</button>
+    <span id="receipt-selection-count" role="status">0 ta tanlandi</span>
+  </div><div class="table-scroll"><table class="orders-table customer-history-table" aria-label="Mijoz buyurtmalari"><thead><tr><th>Buyurtma</th><th>Xizmat</th><th>Narxi</th><th>Muddat</th><th>Holati</th><th>To‘lov</th></tr></thead><tbody>${orders.map(o => `<tr><td><div class="receipt-order-choice"><input type="checkbox" value="${o.id}" data-receipt-order aria-label="#${o.number} buyurtmasini chek uchun tanlash"><button class="order-number" data-history-edit="${o.id}">#${o.number}</button></div></td><td><div class="customer-cell">${serviceBadge(o)}<div class="customer-details"><strong>${esc(o.service)}</strong>${o.note ? `<small class="history-note">${esc(o.note)}</small>` : ""}</div></div></td><td class="money"><span class="history-field-label">Narxi</span>${money(o.price)} so‘m</td><td><span class="history-field-label">Muddat</span><div class="deadline-cell"><time datetime="${esc(o.deadline)}">${dateLabel(o.deadline)}<small>${o.deadline.slice(11,16)}</small></time></div></td><td><span class="history-field-label">Holati</span>${pill(o)}</td><td><span class="history-field-label">To‘lov</span>${paymentCell(o, false)}</td></tr>`).join("")}</tbody></table></div>` : empty("Hozircha buyurtmalar yo‘q", "Bu mijoz hali xizmat buyurtma qilmagan.")}`;
+  if (orders.length) {
+    const checks = $$("#customer-history-content [data-receipt-order]");
+    const selectedButton = $("#receipt-selected");
+    const checkedOrders = () => {
+      const ids = new Set(checks.filter(input => input.checked).map(input => Number(input.value)));
+      return orders.filter(order => ids.has(order.id));
+    };
+    checks.forEach(input => input.addEventListener("change", () => {
+      const count = checkedOrders().length;
+      selectedButton.disabled = count === 0;
+      $("#receipt-selection-count").textContent = `${count} ta tanlandi`;
+    }));
+    $("#receipt-all").onclick = () => showReceipt(customer, orders, "Barcha buyurtmalar");
+    selectedButton.onclick = () => showReceipt(customer, checkedOrders(), "Tanlangan buyurtmalar");
+  }
   $("#customer-history-dialog").showModal();
 }
 function downloadCsv(filename, rows) {

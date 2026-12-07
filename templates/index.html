@@ -92,6 +92,16 @@
     </form>
   </dialog>
   <dialog id="customer-history-dialog" aria-labelledby="customer-history-title"><div id="customer-history-content"></div></dialog>
+  <dialog id="receipt-dialog" aria-labelledby="receipt-title">
+    <div class="customer-dialog-heading receipt-controls">
+      <h2 id="receipt-title">Chekni ko‘rish</h2>
+      <button type="button" class="icon-button" data-close-dialog="receipt-dialog" aria-label="Chekni yopish" data-icon="x"></button>
+    </div>
+    <article id="receipt-paper" class="receipt-paper"></article>
+    <div class="receipt-controls receipt-actions">
+      <button type="button" id="receipt-print" class="save-button"><span data-icon="printer"></span> Chop etish</button>
+    </div>
+  </dialog>
   <dialog id="customer-delete-dialog" aria-labelledby="customer-delete-title"><div class="dialog-icon" data-icon="trash"></div><h2 id="customer-delete-title">Mijozni o‘chirish</h2><p id="customer-delete-text"></p><p>Mijoz ro‘yxatdan olib tashlanadi. Uning buyurtmalari saqlanadi. Mijozni admin panelida “Arxivlangan” belgisini olib tashlab tiklash mumkin.</p><div class="dialog-actions"><button class="subtle-button" data-close-dialog="customer-delete-dialog">Bekor qilish</button><button class="danger-button" id="customer-delete-confirm">O‘chirish</button></div></dialog>
   <dialog id="confirm-dialog"><div class="dialog-icon" data-icon="trash"></div><h2>Buyurtmani o‘chirish</h2><p id="confirm-text"></p><div class="dialog-actions"><button class="subtle-button" id="confirm-cancel">Bekor qilish</button><button class="danger-button" id="confirm-delete">O‘chirish</button></div></dialog>
   <noscript><div class="noscript-message">Paneldan foydalanish uchun brauzeringizda JavaScript’ni yoqing.</div></noscript>
