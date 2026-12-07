@@ -353,7 +353,7 @@ dialog { max-width: calc(100vw - 32px); max-height: 90dvh; overflow-y: auto; }
 .receipt-paper-heading > *, .receipt-customer > * { display: block; }
 .receipt-paper-heading strong { font-size: 17px; }
 .receipt-paper-heading time, .receipt-paper-footer { font-size: 11px; }
-.receipt-paper-heading time span { display: block; }
+.receipt-paper-heading time { white-space: nowrap; }
 .receipt-clock { color: #596474; }
 .receipt-customer, .receipt-items, .receipt-totals, .receipt-paper-footer { border-top: 1px dashed currentColor; margin: 10px 0 0; padding: 9px 0 0; }
 .receipt-items { list-style: none; }
@@ -362,7 +362,8 @@ dialog { max-width: calc(100vw - 32px); max-height: 90dvh; overflow-y: auto; }
 .receipt-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .receipt-line dd { margin: 0; text-align: right; }
 .receipt-grand-total { font-size: 15px; font-weight: 700; }
-.receipt-actions { display: flex; justify-content: center; }
+.receipt-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.receipt-actions .subtle-button { min-height: 42px; }
 .receipt-actions .save-button { width: auto; min-height: 42px; }
 
 @media print {

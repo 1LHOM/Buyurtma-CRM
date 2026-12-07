@@ -423,7 +423,7 @@ function showReceipt(customer, orders, scope) {
       <strong>Ilhomjon Erkinov Printer xizmatlari</strong>
       <span>BUYURTMALAR CHEKI</span>
       <time datetime="${issuedAt.toISOString()}">
-        <span>${Number(day)} ${months[Number(month) - 1]} ${year}</span>
+        <span>${Number(day)} ${months[Number(month) - 1]} ${year}</span> ·
         <span class="receipt-clock">${hour}:${minute}</span>
       </time>
     </header>
@@ -444,10 +444,134 @@ function showReceipt(customer, orders, scope) {
       <div class="receipt-line"><dt>Qolgan qarz</dt><dd>${money(balance)} so‘m</dd></div>
     </dl>
     <footer class="receipt-paper-footer">Buyurtmalar hisoboti · Fiskal bo‘lmagan chek</footer>`;
+  $("#receipt-download-error").hidden = true;
   $("#receipt-dialog").showModal();
 }
 
 $("#receipt-print").addEventListener("click", () => window.print());
+
+function receiptImage(paper) {
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  const width = 640;
+  const margin = 36;
+  const bodyWidth = width - margin * 2;
+  const commands = [];
+  let y = 34;
+
+  function write(value, {size = 24, bold = false, align = "left", x = margin, maxWidth = bodyWidth, color = "#1f211f"} = {}) {
+    const font = `${bold ? "bold " : ""}${size}px ui-monospace, Consolas, monospace`;
+    ctx.font = font;
+    const lines = [];
+    let line = "";
+    for (const word of value.trim().split(/\s+/)) {
+      const next = line ? `${line} ${word}` : word;
+      if (ctx.measureText(next).width <= maxWidth) {
+        line = next;
+        continue;
+      }
+      if (line) lines.push(line);
+      line = "";
+      for (const letter of word) {
+        if (line && ctx.measureText(line + letter).width > maxWidth) {
+          lines.push(line);
+          line = "";
+        }
+        line += letter;
+      }
+    }
+    if (line) lines.push(line);
+    for (const text of lines) {
+      const top = y;
+      commands.push(() => {
+        ctx.font = font;
+        ctx.fillStyle = color;
+        ctx.textAlign = align;
+        ctx.fillText(text, x, top);
+      });
+      y += Math.ceil(size * 1.32);
+    }
+  }
+
+  function divider() {
+    y += 10;
+    const top = y;
+    commands.push(() => {
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.moveTo(margin, top);
+      ctx.lineTo(width - margin, top);
+      ctx.stroke();
+    });
+    y += 14;
+  }
+
+  const centered = {align: "center", x: width / 2};
+  write(paper.querySelector(".receipt-paper-heading strong").textContent, {...centered, size: 30, bold: true});
+  write(paper.querySelector(".receipt-paper-heading > span").textContent, centered);
+  write(paper.querySelector("time").textContent, {...centered, size: 20});
+  divider();
+  paper.querySelectorAll(".receipt-customer > *").forEach(el => write(el.textContent));
+  divider();
+  for (const item of paper.querySelectorAll(".receipt-items li")) {
+    write(item.querySelector(".receipt-order-number").textContent, {size: 18, color: "#596474"});
+    writeLine(item.querySelector(".receipt-line"), false);
+    y += 8;
+  }
+  divider();
+  for (const line of paper.querySelectorAll(".receipt-totals .receipt-line")) {
+    writeLine(line, line.classList.contains("receipt-grand-total"));
+  }
+  divider();
+  write(paper.querySelector(".receipt-paper-footer").textContent, {...centered, size: 18});
+
+  function writeLine(row, bold) {
+    const [label, amount] = [...row.children].map(el => el.textContent);
+    const size = bold ? 27 : 23;
+    ctx.font = `bold ${size}px ui-monospace, Consolas, monospace`;
+    const labelWidth = bodyWidth - ctx.measureText(amount).width - 16;
+    const top = y;
+    write(label, {size, bold, maxWidth: labelWidth});
+    const next = y;
+    y = top;
+    write(amount, {size, bold: true, align: "right", x: width - margin});
+    y = Math.max(y, next);
+  }
+
+  canvas.width = width;
+  canvas.height = y + 34;
+  ctx.fillStyle = "#fffefa";
+  ctx.fillRect(0, 0, width, canvas.height);
+  ctx.textBaseline = "top";
+  ctx.strokeStyle = "#717671";
+  commands.forEach(draw => draw());
+  return canvas;
+}
+
+$("#receipt-download").addEventListener("click", async event => {
+  const button = event.currentTarget;
+  const error = $("#receipt-download-error");
+  button.disabled = true;
+  error.hidden = true;
+  try {
+    const canvas = receiptImage($("#receipt-paper"));
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.94));
+    if (!blob || blob.type !== "image/jpeg") throw new Error("JPEG export failed");
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `chek-${new Date().toISOString().replace(/[:.]/g, "-")}.jpg`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch {
+    error.textContent = "JPG faylini tayyorlab bo‘lmadi. Qayta urinib ko‘ring.";
+    error.hidden = false;
+  } finally {
+    button.disabled = false;
+  }
+});
 
 function showCustomerHistory(id) {
   const customer = state.customers.find(c => c.id === Number(id));
