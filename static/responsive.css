@@ -365,6 +365,8 @@ dialog { max-width: calc(100vw - 32px); max-height: 90dvh; overflow-y: auto; }
 .receipt-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .receipt-actions .subtle-button { min-height: 42px; }
 .receipt-actions .save-button { width: auto; min-height: 42px; }
+.receipt-copy-status { margin: 6px 0 10px; text-align: center; font-size: 12px; }
+.receipt-copy-status:empty { margin: 0; }
 
 @media print {
   body:has(#receipt-dialog[open]) { margin: 0; background: white; }

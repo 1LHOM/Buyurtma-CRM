@@ -445,6 +445,7 @@ function showReceipt(customer, orders, scope) {
     </dl>
     <footer class="receipt-paper-footer">Buyurtmalar hisoboti · Fiskal bo‘lmagan chek</footer>`;
   $("#receipt-download-error").hidden = true;
+  $("#receipt-copy-status").textContent = "";
   $("#receipt-dialog").showModal();
 }
 
@@ -547,6 +548,31 @@ function receiptImage(paper) {
   commands.forEach(draw => draw());
   return canvas;
 }
+
+$("#receipt-copy").addEventListener("click", async event => {
+  const button = event.currentTarget;
+  const status = $("#receipt-copy-status");
+  button.disabled = true;
+  status.textContent = "";
+  try {
+    if (!navigator.clipboard?.write || typeof ClipboardItem !== "function") {
+      throw new Error("Image clipboard unavailable");
+    }
+    const canvas = receiptImage($("#receipt-paper"));
+    const png = new Promise((resolve, reject) => {
+      canvas.toBlob(blob => {
+        if (blob) resolve(blob);
+        else reject(new Error("PNG export failed"));
+      }, "image/png");
+    });
+    await navigator.clipboard.write([new ClipboardItem({"image/png": png})]);
+    status.textContent = "Chek rasmi nusxalandi.";
+  } catch {
+    status.textContent = "Rasmni nusxalab bo‘lmadi. JPG yuklab olish tugmasidan foydalaning.";
+  } finally {
+    button.disabled = false;
+  }
+});
 
 $("#receipt-download").addEventListener("click", async event => {
   const button = event.currentTarget;
