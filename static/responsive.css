@@ -223,6 +223,7 @@ dialog { max-width: calc(100vw - 32px); max-height: 90dvh; overflow-y: auto; }
   .sidebar {
     inset: auto 0 0;
     width: auto;
+    transform: none;
     min-height: var(--bottom-nav-height);
     padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
     background: var(--surface);
@@ -230,7 +231,7 @@ dialog { max-width: calc(100vw - 32px); max-height: 90dvh; overflow-y: auto; }
     border-top: 1px solid var(--line);
     box-shadow: 0 -4px 18px #102a4c0d;
   }
-  .sidebar .brand, .sidebar-bottom { display: none; }
+  .sidebar .brand, .sidebar .nav-caption, .sidebar-bottom { display: none; }
   .sidebar nav {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
