@@ -98,10 +98,17 @@
 .page-jump { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; }
 .page-jump input { width: 64px; height: 32px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 5px; background: white; }
 .page-jump .subtle-button { min-height: 32px; padding: 5px 10px; }
-.customer-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; margin-bottom: 20px; }
-.customer-toolbar .secondary-search { flex: 1 1 260px; margin: 0; width: auto; }
-.customer-sort-label { display: flex; flex: 0 1 300px; flex-direction: column; gap: 6px; min-width: 0; color: var(--muted); }
-.customer-sort-label select { width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--ink); }
+.customer-heading { margin: 0 0 8px; gap: 6px 12px; }
+.customer-heading h2 { font-size: 18px; }
+.customer-heading p { margin-top: 3px; font-size: 12px; }
+.customer-heading .customer-heading-actions { gap: 8px; }
+.customer-heading .customer-heading-actions button { min-height: 34px; padding: 4px 10px; font-size: 12px; }
+.customer-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 10px; }
+.customer-toolbar .secondary-search { flex: 1 1 240px; margin: 0; width: auto; }
+.customer-toolbar .secondary-search > svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.customer-toolbar .secondary-search input { height: 34px; padding-left: 34px; }
+.customer-sort-label { display: flex; align-items: center; flex: 1 1 300px; max-width: 340px; gap: 8px; min-width: 0; font-size: 12px; color: var(--muted); }
+.customer-sort-label select { flex: 1; width: 0; min-width: 0; height: 34px; padding-left: 10px; border: 1px solid var(--line); border-radius: 7px; background-color: white; color: var(--ink); }
 .customer-list-table { width: 100%; min-width: 0; table-layout: fixed; white-space: normal; }
 .customer-list-table td, .customer-list-table th { overflow-wrap: anywhere; white-space: normal; }
 .customer-list-table th:first-child { width: 24%; }
@@ -304,7 +311,8 @@ dialog { max-width: calc(100vw - 32px); max-height: 90dvh; overflow-y: auto; }
   .section-heading > div { flex-basis: 140px; }
   .section-heading > .subtle-button { margin-left: 0; }
   .customer-heading-actions { flex-direction: row; }
-  .customer-heading-actions .save-button { padding: 8px 12px; }
+  .customer-toolbar .secondary-search, .customer-sort-label { max-width: 100%; }
+  .customer-heading .customer-heading-actions button, .customer-toolbar .secondary-search input, .customer-sort-label select { min-height: 40px; }
   .customer-name-button strong { font-size: 12px; }
   .customer-phone-link { font-size: 11px; overflow-wrap: anywhere; }
   .payment-history-heading { flex-wrap: wrap; }
