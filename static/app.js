@@ -423,7 +423,7 @@ function showReceipt(customer, orders, scope) {
       <strong>Ilhomjon Erkinov Printer xizmatlari</strong>
       <span>BUYURTMALAR CHEKI</span>
       <time datetime="${issuedAt.toISOString()}">
-        <span>${day} ${months[Number(month) - 1]} ${year}</span>
+        <span>${Number(day)} ${months[Number(month) - 1]} ${year}</span>
         <span class="receipt-clock">${hour}:${minute}</span>
       </time>
     </header>
