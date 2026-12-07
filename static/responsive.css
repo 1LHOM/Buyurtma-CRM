@@ -353,6 +353,8 @@ dialog { max-width: calc(100vw - 32px); max-height: 90dvh; overflow-y: auto; }
 .receipt-paper-heading > *, .receipt-customer > * { display: block; }
 .receipt-paper-heading strong { font-size: 17px; }
 .receipt-paper-heading time, .receipt-paper-footer { font-size: 11px; }
+.receipt-paper-heading time span { display: block; }
+.receipt-clock { color: #596474; }
 .receipt-customer, .receipt-items, .receipt-totals, .receipt-paper-footer { border-top: 1px dashed currentColor; margin: 10px 0 0; padding: 9px 0 0; }
 .receipt-items { list-style: none; }
 .receipt-items li + li { margin-top: 7px; }

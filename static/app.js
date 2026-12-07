@@ -411,14 +411,21 @@ function customerOrderTotals(orders) {
 function showReceipt(customer, orders, scope) {
   if (!orders.length) return;
   const {total, paid, balance} = customerOrderTotals(orders);
-  const issuedAt = new Intl.DateTimeFormat("uz-UZ", {
-    timeZone: "Asia/Tashkent", dateStyle: "short", timeStyle: "short",
-  }).format(new Date());
+  const issuedAt = new Date();
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Tashkent",
+    day: "numeric", month: "numeric", year: "numeric",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  }).formatToParts(issuedAt);
+  const {day, month, year, hour, minute} = Object.fromEntries(parts.map(({type, value}) => [type, value]));
   $("#receipt-paper").innerHTML = `
     <header class="receipt-paper-heading">
       <strong>Ilhomjon Erkinov Printer xizmatlari</strong>
       <span>BUYURTMALAR CHEKI</span>
-      <time>${esc(issuedAt)}</time>
+      <time datetime="${issuedAt.toISOString()}">
+        <span>${day} ${months[Number(month) - 1]} ${year}</span>
+        <span class="receipt-clock">${hour}:${minute}</span>
+      </time>
     </header>
     <div class="receipt-customer">
       <strong>${esc(customer.name)}</strong>
