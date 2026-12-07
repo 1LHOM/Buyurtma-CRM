@@ -239,7 +239,6 @@ function renderPage() {
 function navigate(page) {
   if (location.hash === `#${page}`) { state.page = page; renderPage(); }
   else location.hash = page;
-  $("#sidebar").classList.remove("open");
 }
 function clearFilters() { Object.assign(state,{search:"",status:"",service:"",dateOnly:false,pagination:1}); renderOrders(); }
 function renderServiceIconPicker(choices, selected) {
@@ -411,7 +410,7 @@ function showCustomerHistory(id) {
   const orders = state.orders.filter(o => o.customer_id === customer.id).sort((a,b) => b.deadline.localeCompare(a.deadline));
   const total = orders.reduce((s,o) => s + o.price, 0);
   const paid = orders.reduce((s,o) => s + (o.amount_paid || 0), 0);
-  $("#customer-history-content").innerHTML = `<div class="customer-dialog-heading"><div><h2 id="customer-history-title">${esc(customer.name)}</h2><a class="customer-history-phone" href="tel:${esc(customer.phone)}">${esc(customer.phone)}</a></div><button class="icon-button" data-close-dialog="customer-history-dialog" aria-label="Xizmatlar tarixini yopish">${icon("x")}</button></div><p>Buyurtma qilingan barcha xizmatlar · ${orders.length} ta buyurtma</p><div class="customer-history-summary"><div><span>Umumiy qiymat</span><strong>${money(total)} so‘m</strong></div><div><span>To‘langan</span><strong>${money(paid)} so‘m</strong></div><div><span>Kutilayotgan to‘lov</span><strong>${money(total-paid)} so‘m</strong></div></div>${orders.length ? `<div class="table-scroll"><table class="orders-table customer-history-table"><thead><tr><th>Buyurtma</th><th>Xizmat</th><th>Narxi</th><th>Muddat</th><th>Holati</th><th>To‘lov</th></tr></thead><tbody>${orders.map(o => `<tr><td><button class="order-number" data-history-edit="${o.id}">#${o.number}</button></td><td><div class="customer-cell">${serviceBadge(o)}<div class="customer-details"><strong>${esc(o.service)}</strong>${o.note ? `<small class="history-note">${esc(o.note)}</small>` : ""}</div></div></td><td class="money">${money(o.price)} so‘m</td><td><div class="deadline-cell"><time>${dateLabel(o.deadline)}<small>${o.deadline.slice(11,16)}</small></time></div></td><td>${pill(o)}</td><td>${paymentCell(o, false)}</td></tr>`).join("")}</tbody></table></div>` : empty("Hozircha buyurtmalar yo‘q", "Bu mijoz hali xizmat buyurtma qilmagan.")}`;
+  $("#customer-history-content").innerHTML = `<div class="customer-dialog-heading"><div><h2 id="customer-history-title">${esc(customer.name)}</h2><a class="customer-history-phone" href="tel:${esc(customer.phone)}">${esc(customer.phone)}</a></div><button class="icon-button" data-close-dialog="customer-history-dialog" aria-label="Xizmatlar tarixini yopish">${icon("x")}</button></div><p>Buyurtma qilingan barcha xizmatlar · ${orders.length} ta buyurtma</p><div class="customer-history-summary"><div><span>Umumiy qiymat</span><strong>${money(total)} so‘m</strong></div><div><span>To‘langan</span><strong>${money(paid)} so‘m</strong></div><div><span>Qolgan qarz</span><strong>${money(total-paid)} so‘m</strong></div></div>${orders.length ? `<div class="table-scroll"><table class="orders-table customer-history-table" aria-label="Mijoz buyurtmalari"><thead><tr><th>Buyurtma</th><th>Xizmat</th><th>Narxi</th><th>Muddat</th><th>Holati</th><th>To‘lov</th></tr></thead><tbody>${orders.map(o => `<tr><td><button class="order-number" data-history-edit="${o.id}">#${o.number}</button></td><td><div class="customer-cell">${serviceBadge(o)}<div class="customer-details"><strong>${esc(o.service)}</strong>${o.note ? `<small class="history-note">${esc(o.note)}</small>` : ""}</div></div></td><td class="money"><span class="history-field-label">Narxi</span>${money(o.price)} so‘m</td><td><span class="history-field-label">Muddat</span><div class="deadline-cell"><time datetime="${esc(o.deadline)}">${dateLabel(o.deadline)}<small>${o.deadline.slice(11,16)}</small></time></div></td><td><span class="history-field-label">Holati</span>${pill(o)}</td><td><span class="history-field-label">To‘lov</span>${paymentCell(o, false)}</td></tr>`).join("")}</tbody></table></div>` : empty("Hozircha buyurtmalar yo‘q", "Bu mijoz hali xizmat buyurtma qilmagan.")}`;
   $("#customer-history-dialog").showModal();
 }
 function downloadCsv(filename, rows) {
@@ -527,7 +526,6 @@ $("#confirm-delete").onclick=async()=>{
   try{await api(`/api/orders/${pendingDelete}/`,"DELETE");if(state.editing===pendingDelete)resetForm();$("#confirm-dialog").close();await loadData();toast("Buyurtma o‘chirildi");}
   catch(error){toast(error.message,true);}finally{button.disabled=false;pendingDelete=null;}
 };
-$("#mobile-menu").onclick=()=>$("#sidebar").classList.toggle("open");
 $("#notifications-toggle").onclick=()=>{const panel=$("#notifications");panel.hidden=!panel.hidden;$("#notifications-toggle").setAttribute("aria-expanded",String(!panel.hidden));$("#profile").hidden=true;$("#profile-toggle").setAttribute("aria-expanded","false");};
 $("#profile-toggle").onclick=()=>{const panel=$("#profile");panel.hidden=!panel.hidden;$("#profile-toggle").setAttribute("aria-expanded",String(!panel.hidden));$("#notifications").hidden=true;$("#notifications-toggle").setAttribute("aria-expanded","false");};
 document.addEventListener("click",e=>{
@@ -542,11 +540,10 @@ document.addEventListener("click",e=>{
   const customerEdit=e.target.closest("[data-customer-edit]");if(customerEdit)openCustomerForm(customerEdit.dataset.customerEdit);
   const customerDelete=e.target.closest("[data-customer-delete]");if(customerDelete)requestCustomerDelete(customerDelete.dataset.customerDelete);
   if(!e.target.closest(".popover-anchor")){$("#notifications").hidden=true;$("#profile").hidden=true;$("#notifications-toggle").setAttribute("aria-expanded","false");$("#profile-toggle").setAttribute("aria-expanded","false");}
-  if(!e.target.closest(".sidebar")&&!e.target.closest("#mobile-menu"))$("#sidebar").classList.remove("open");
 });
 document.addEventListener("keydown",e=>{
   if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-customer][role=button]")){e.preventDefault();showCustomerHistory(e.target.dataset.customer);}
-  if(e.key==="Escape"){closeRowMenu();$("#notifications").hidden=true;$("#profile").hidden=true;$("#sidebar").classList.remove("open");$("#profile-toggle").setAttribute("aria-expanded","false");$("#notifications-toggle").setAttribute("aria-expanded","false");}
+  if(e.key==="Escape"){closeRowMenu();$("#notifications").hidden=true;$("#profile").hidden=true;$("#profile-toggle").setAttribute("aria-expanded","false");$("#notifications-toggle").setAttribute("aria-expanded","false");}
   if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-edit][role=button]")){e.preventDefault();editOrder(e.target.dataset.edit);}
   if(e.key==="/"&&!e.target.matches("input,textarea,select")){e.preventDefault();navigate("buyurtmalar");$(window.innerWidth<560?"#order-search":"#global-search").focus();}
 });
