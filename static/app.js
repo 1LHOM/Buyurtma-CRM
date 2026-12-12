@@ -163,6 +163,7 @@ function filteredOrders() {
   const q = state.search.trim().toLocaleLowerCase();
   return state.orders.filter(o => {
     if (state.tab === "active" && o.status === "completed") return false;
+    if (state.tab === "completed" && o.status !== "completed") return false;
     if (state.tab === "future" && (o.deadline.slice(0,10) <= state.today || o.status === "completed")) return false;
     if (state.status && o.status !== state.status) return false;
     if (state.service && String(o.service_id) !== state.service) return false;
@@ -190,7 +191,10 @@ function goToOrderPage(page) {
 function renderOrders() {
   $$(".tab").forEach(el => { el.classList.toggle("active", el.dataset.tab === state.tab); el.setAttribute("aria-selected", String(el.dataset.tab === state.tab)); });
   $("#order-search").value = state.search; $("#global-search").value = state.search;
-  $("#status-filter").value = state.status; $("#service-filter").value = state.service;
+  const completedTab = state.tab === "completed";
+  $("#status-filter").disabled = completedTab;
+  $("#status-filter").value = completedTab ? "completed" : state.status;
+  $("#service-filter").value = state.service;
   const all = filteredOrders();
   const pages = Math.max(1, Math.ceil(all.length / state.pageSize));
   state.pagination = Math.max(1, Math.min(state.pagination, pages));
@@ -713,7 +717,15 @@ $("#order-search").addEventListener("input",e=>{state.search=e.target.value;stat
 $("#global-search").addEventListener("input",e=>{state.search=e.target.value;state.pagination=1;state.tab="all";navigate("buyurtmalar");renderOrders();});
 $("#status-filter").addEventListener("change",e=>{state.status=e.target.value;if(state.status==="completed")state.tab="all";state.pagination=1;renderOrders();});
 $("#service-filter").addEventListener("change",e=>{state.service=e.target.value;state.pagination=1;renderOrders();});
-$$('[data-tab]').forEach(el=>el.addEventListener("click",()=>{state.tab=el.dataset.tab;state.pagination=1;state.dateOnly=false;if(state.tab!=="all"&&state.status==="completed")state.status="";renderOrders();}));
+$$('[data-tab]').forEach(tab => tab.addEventListener("click", () => {
+  state.tab = tab.dataset.tab;
+  state.pagination = 1;
+  state.dateOnly = false;
+  if (state.tab === "completed" || (state.tab !== "all" && state.status === "completed")) {
+    state.status = "";
+  }
+  renderOrders();
+}));
 $("#sort-deadline").addEventListener("click",()=>{state.sort*=-1;$("#sort-deadline").innerHTML=`Muddat ${icon(state.sort===1?"arrow-up":"arrow-down")}`;renderOrders();});
 $("#page-prev").onclick = () => goToOrderPage(state.pagination - 1);
 $("#page-next").onclick = () => goToOrderPage(state.pagination + 1);

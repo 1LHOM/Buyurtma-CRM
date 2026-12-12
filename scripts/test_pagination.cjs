@@ -5,6 +5,7 @@ const vm = require('node:vm');
 const source = fs.readFileSync(require('node:path').join(__dirname, '../static/app.js'), 'utf8');
 const functions = source.slice(source.indexOf('function filteredOrders()'), source.indexOf('function renderUpcoming()'));
 const handlers = source.slice(source.indexOf('$("#page-prev").onclick'), source.indexOf('$("#show-upcoming").onclick'));
+const tabHandler = source.slice(source.indexOf("$$('[data-tab]').forEach"), source.indexOf('$("#sort-deadline").addEventListener'));
 
 function setup(count = 35) {
   const elements = new Map();
@@ -65,6 +66,22 @@ test('filtered results and record removal bound pages; empty results disable nav
     assert.equal(ui.$(id).disabled, true, id);
   }
   assert.equal(ui.$('#pagination-label').textContent, '0 ta buyurtma');
+});
+
+test('completed tab replaces a conflicting status filter and keeps search and pagination', () => {
+  const ui = setup();
+  const tab = {dataset: {tab: 'completed'}, addEventListener(type, fn) {this.click = fn;}};
+  ui.context.$$ = selector => selector === '[data-tab]' ? [tab] : [];
+  ui.run(tabHandler);
+  ui.run('state.orders.slice(0, 10).forEach(o => o.status = "completed"); state.status = "progress"; state.pagination = 4;');
+  tab.click();
+  assert.deepEqual(ui.ids(), [1,2,3,4,5,6,7,8]);
+  assert.equal(ui.$('#status-filter').value, 'completed');
+  assert.equal(ui.$('#status-filter').disabled, true);
+  ui.$('#page-next').onclick();
+  assert.deepEqual(ui.ids(), [9,10]);
+  ui.run('state.search = "Mijoz 10"; state.pagination = 1; renderOrders();');
+  assert.deepEqual(ui.ids(), [10]);
 });
 
 test('large lists show a bounded page window including current, first and last', () => {
